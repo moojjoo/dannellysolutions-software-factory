@@ -42,6 +42,11 @@ for field in ("factory_repo", "application_repo", "application_name", "environme
               "pr_title_prefix", "approval_label", "partial_marker", "final_marker", "implementation_overrides"):
     assert field in schema["required"], f"Missing contract field: {field}"
 assert "dev_reconciliation" in schema["required"]
+assert "test_workflow" not in schema["required"], "Test must stay optional"
+for env in ("dev", "prod"):
+    assert {"contains": {"const": env}} in schema["properties"]["environments"]["allOf"], f"{env} must be mandatory"
+assert any(rule.get("then", {}).get("required") == ["test_workflow"] for rule in schema.get("allOf", [])), \
+    "Declaring test must require test_workflow"
 prompt = (ROOT / ".github/prompts/sync-application.prompt.md").read_text()
 for marker in ("implementation_overrides", "partial_marker", "final_marker", "machine-readable"):
     assert marker in prompt, f"Missing sync prompt requirement: {marker}"
@@ -49,6 +54,20 @@ for marker in ("implementation_overrides", "partial_marker", "final_marker", "ma
 for contract, prefix in (("dannellysolutions.yml", "DS"), ("recruiterreply.yml", "RR")):
     text = (ROOT / "contracts" / "applications" / contract).read_text()
     assert f"pr_title_prefix: {prefix}" in text, f"Missing PR title prefix: {prefix}"
+    environments = []
+    in_environments = False
+    for line in text.splitlines():
+        if line.startswith("environments:"):
+            in_environments = True
+        elif in_environments and line.startswith("  - "):
+            environments.append(line[4:].strip())
+        elif in_environments and line and not line.startswith(" "):
+            in_environments = False
+    for env in ("dev", "prod"):
+        assert env in environments, f"{contract}: missing mandatory environment {env}"
+    has_test_workflow = any(line.startswith("test_workflow:") for line in text.splitlines())
+    assert ("test" in environments) == has_test_workflow, \
+        f"{contract}: test_workflow must be present exactly when test is declared"
 
 for marker in ("<prefix>-<issue>: <summary>", "<type>(<prefix>-<issue>): <subject>",
                "docs(DS-18): document PR title policy", "Do not pad issue numbers", "Refs #<issue>"):

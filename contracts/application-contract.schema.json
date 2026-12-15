@@ -16,7 +16,6 @@
     "partial_marker",
     "final_marker",
     "dev_workflow",
-    "test_workflow",
     "prod_workflow",
     "dev_reconciliation",
     "implementation_overrides"
@@ -29,16 +28,18 @@
     "default_branch": {"type": "string", "minLength": 1},
     "project_name": {"type": "string", "minLength": 1},
     "environments": {
+      "description": "Dev and Prod are mandatory. Test is optional; declare it only when the application keeps a Test stage.",
       "type": "array",
       "items": {"type": "string", "enum": ["dev", "test", "prod"]},
-      "minItems": 1,
+      "allOf": [{"contains": {"const": "dev"}}, {"contains": {"const": "prod"}}],
+      "minItems": 2,
       "uniqueItems": true
     },
     "approval_label": {"type": "string", "minLength": 1},
     "partial_marker": {"type": "string", "minLength": 1},
     "final_marker": {"type": "string", "minLength": 1},
     "dev_workflow": {"type": "string", "minLength": 1},
-    "test_workflow": {"type": "string", "minLength": 1},
+    "test_workflow": {"type": "string", "minLength": 1, "description": "Required only when environments includes test."},
     "prod_workflow": {"type": "string", "minLength": 1},
     "dev_reconciliation": {
       "type": "object",
@@ -54,5 +55,11 @@
       "type": "object",
       "additionalProperties": {"type": "string"}
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {"required": ["environments"], "properties": {"environments": {"contains": {"const": "test"}}}},
+      "then": {"required": ["test_workflow"]}
+    }
+  ]
 }

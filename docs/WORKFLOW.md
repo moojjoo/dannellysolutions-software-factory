@@ -14,9 +14,11 @@ Inspect the application repository, identify existing related issues, create an 
 6. Enable GitHub auto-merge where supported; the GitHub platform merges only when required checks and branch rules pass. If not supported, leave the PR open and report the blocker.
 7. After merge, verify the app's existing `main` workflow deployed **Dev**, and record its immutable commit SHA. Never claim deployment merely because a PR exists.
 
-## Promote: `/execute test` and `/execute prod`
+## Promote: `/execute prod` (and optional `/execute test`)
 
-Promote the **same immutable commit SHA** verified in Dev. Explicit owner commands authorize each environment separately. Use protected GitHub Environments, artifact digest verification, and workflow permissions. Production must use the SHA that passed Test; never rebuild from an unverified moving branch. Failed deployment must not advance the release pointer.
+Dev and Prod are mandatory; Test is optional and exists only when the application contract lists `test` in `environments`. `/execute test` applies only to those applications.
+
+Promote the **same immutable commit SHA** verified in Dev. Explicit owner commands authorize each environment separately. Use protected GitHub Environments, artifact digest verification, and workflow permissions. Production must use the SHA and artifact digest that passed the last lower environment: Test when declared, otherwise Dev acceptance. Never rebuild from an unverified moving branch. Failed deployment must not advance the release pointer.
 
 ## Exceptions
 

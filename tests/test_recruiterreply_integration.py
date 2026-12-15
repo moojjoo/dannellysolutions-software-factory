@@ -25,7 +25,6 @@ class RecruiterReplyIntegrationTests(unittest.TestCase):
         cls.template = fetch(".github/PULL_REQUEST_TEMPLATE.md")
         cls.reconciler = fetch(".github/scripts/reconcile-dev-issues.cjs")
         cls.audit_workflow = fetch(".github/workflows/issue-reconciliation-audit.yml")
-        cls.test_promotion = fetch(".github/workflows/promote-test.yml")
         cls.prod_promotion = fetch(".github/workflows/promote-prod.yml")
 
     def test_shared_acceptance_contract_is_consumed(self):
@@ -45,9 +44,7 @@ class RecruiterReplyIntegrationTests(unittest.TestCase):
     def test_read_only_audit_and_manual_release_gates_are_present(self):
         self.assertIn("workflow_dispatch:", self.audit_workflow)
         self.assertIn("schedule:", self.audit_workflow)
-        self.assertIn("workflow_dispatch:", self.test_promotion)
         self.assertIn("workflow_dispatch:", self.prod_promotion)
-        self.assertIn("environment: test", self.test_promotion)
         self.assertIn("environment: prod", self.prod_promotion)
 
     def test_recruiterreply_factory_contract_is_present(self):
@@ -61,10 +58,13 @@ class RecruiterReplyIntegrationTests(unittest.TestCase):
             "dev_reconciliation:",
             "acceptance_label_required: false",
             "dev_workflow: .github/workflows/build.yml",
-            "test_workflow: .github/workflows/promote-test.yml",
             "prod_workflow: .github/workflows/promote-prod.yml",
         ):
             self.assertIn(marker, content)
+        # RecruiterReply retired Test (moojjoo/recruiterreply#831): Dev -> Prod only.
+        self.assertIn("environments:\n  - dev\n  - prod\n", content)
+        self.assertNotIn("test_workflow:", content)
+        self.assertNotIn("  - test", content)
 
 
 if __name__ == "__main__":
