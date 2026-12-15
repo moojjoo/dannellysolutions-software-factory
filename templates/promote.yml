@@ -7,9 +7,10 @@ on:
         description: Target environment
         required: true
         type: choice
+        # Keep `test` only if the application contract declares a Test stage.
         options: [test, production]
       commit_sha:
-        description: Full immutable commit SHA previously verified in Dev and Test
+        description: Full immutable commit SHA previously verified in Dev (and Test, when declared)
         required: true
         type: string
 permissions:
@@ -23,6 +24,6 @@ jobs:
           SHA: ${{ inputs.commit_sha }}
         run: |
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "A full 40-character SHA is required"; exit 1; }
-          echo "Add trusted provenance validation against Dev/Test deployment records before enabling deployment."
+          echo "Add trusted provenance validation against Dev (and Test, when declared) deployment records before enabling deployment."
 # No deploy job intentionally: an application must implement verified artifact promotion
 # and GitHub Environment approval gates. This template never deploys anything.

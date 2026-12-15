@@ -19,14 +19,16 @@ Idea → /feature → GitHub Issue
                    ↓
               Deploy to Dev
                    ↓
-         Owner: /execute test
+   (optional) Owner: /execute test
                    ↓
-        Promote same SHA to Test
+   (optional) Promote same SHA to Test
                    ↓
          Owner: /execute prod
                    ↓
      Promote verified SHA to Prod
 ```
+
+Dev and Prod are mandatory for every application. Test is optional: an application declares it in its contract's `environments` list only when it keeps a Test stage. Without Test, Prod receives the exact SHA and artifact digest that passed Dev acceptance.
 
 The **application repository** owns its actual build, tests, secrets, deployments, and promotion workflows. This factory supplies shared policy and starter templates.
 
@@ -40,8 +42,8 @@ Commits remain Conventional Commits and carry the same traceability in the scope
 | --- | --- | --- |
 | `/feature <description>` | Inspect relevant code, define acceptance criteria, create a GitHub issue, assign owner | Planning only; no deployment |
 | `/execute <issue-number>` | Implement on issue-linked branch, open a non-draft PR, validate, merge when required checks pass, deploy to Dev using existing app workflow | Explicit authorization for Dev only |
-| `/execute test` | Promote the **exact SHA** verified on Dev | Requires separate owner instruction |
-| `/execute prod` | Promote the **same SHA** verified on Test | Requires separate owner instruction |
+| `/execute test` | Only for applications that declare `test`: promote the **exact SHA** verified on Dev | Requires separate owner instruction |
+| `/execute prod` | Promote the **same SHA** verified in the last lower environment (Test when declared, otherwise Dev) | Requires separate owner instruction |
 
 **Important:** These slash commands are conversational conventions used with the development assistant. They are **not** shell commands or executable GitHub CLI commands supplied by this repository. Fully unattended merging requires GitHub settings and automation to be configured in the relevant application repository.
 
@@ -98,7 +100,7 @@ Use [the setup checklist](docs/REPOSITORY_SETUP.md) to:
 2. Protect `main` with required PR status checks; ensure actual build, Playwright and CodeQL checks run and pass. Never bypass failing checks.
 3. Keep PRs **ready for review**, rather than drafts, when using automatic merging.
 4. Configure Dev deployment on verified merges to `main`.
-5. Configure protected Test and Production environments with separate owner approvals and immutable SHA/artifact verification.
+5. Configure a protected Production environment (and Test, only if the application declares it) with separate owner approvals and immutable SHA/artifact verification.
 6. Store credentials in GitHub Environments or AWS Secrets Manager; never commit them.
 
 ### 3. Adapt templates rather than deploying them unchanged
@@ -107,7 +109,7 @@ Copy only the relevant templates into the application's `.github/workflows/` dir
 
 ### 4. Exercise the workflow
 
-Create a harmless feature PR. Confirm that a failing required check prevents merging, a passing PR merges and deploys to Dev, and Test/Production remain unchanged until their explicit promotion commands.
+Create a harmless feature PR. Confirm that a failing required check prevents merging, a passing PR merges and deploys to Dev, and Production (and Test, when declared) remain unchanged until their explicit promotion commands.
 
 ## Current implementation status
 
@@ -119,7 +121,7 @@ Create a harmless feature PR. Confirm that a failing required check prevents mer
 | Automatic merging of application PRs | **Not verified**; must configure and test per repository |
 | Branch protection and required status checks | **Not verified** |
 | Dev deployment integration for RecruiterReply | Application-owned; contract and Dev-ready handoff are tracked under `contracts/applications/recruiterreply.yml` |
-| Test/Production immutable artifact promotion | **Not implemented by this repository** |
+| Production (and optional Test) immutable artifact promotion | **Not implemented by this repository** |
 | AWS deployment and secret provisioning | Not included; owned by each application |
 
 ## Applications
@@ -134,7 +136,7 @@ Each application is independently deployable. The factory must never introduce c
 - Require passing CI and security checks; no bypasses or force-merges.
 - Use least-privilege GitHub tokens and scoped cloud identities.
 - Never commit secrets, API keys, private customer data, or production credentials.
-- Keep Test and Production promotions owner-controlled.
+- Keep Production (and Test, when declared) promotions owner-controlled.
 - Use immutable commit SHAs and verify artifact provenance before promotion.
 - Require separate review for destructive database migrations, IAM privilege increases and unexpected cloud costs.
 
@@ -143,7 +145,7 @@ Each application is independently deployable. The factory must never introduce c
 1. Verify repository auto-merge and enforce required CI checks/rulesets.
 2. Run a harmless end-to-end PR to demonstrate blocked failures and automatic green merges.
 3. Keep the application-specific RecruiterReply contract and Dev-ready handoff synchronized with this Factory repository.
-4. Implement and test verified SHA/artifact promotion gates for Test and Production.
+4. Implement and test verified SHA/artifact promotion gates for Production (and Test where an application keeps it).
 
 ## Ownership
 

@@ -19,7 +19,7 @@ application's directory, Git remote, or branch. Resolve these fields from the co
 - `partial_marker`
 - `final_marker`
 - `dev_workflow`
-- `test_workflow`
+- `test_workflow` (only when `environments` includes `test`)
 - `prod_workflow`
 - `implementation_overrides`
 

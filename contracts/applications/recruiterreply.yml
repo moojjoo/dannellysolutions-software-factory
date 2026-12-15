@@ -4,9 +4,9 @@ application_name: RecruiterReply
 pr_title_prefix: RR
 default_branch: main
 project_name: RecruiterReply MVP
+# Test was retired in moojjoo/recruiterreply#831: releases promote the exact accepted Dev SHA to Prod.
 environments:
   - dev
-  - test
   - prod
 approval_label: dev-acceptance-verified
 # Optional product-acceptance label. Verified Dev evidence, not this label, gates routine
@@ -14,7 +14,6 @@ approval_label: dev-acceptance-verified
 partial_marker: "Refs #<issue>"
 final_marker: "Dev-Completes: #<issue>"
 dev_workflow: .github/workflows/build.yml
-test_workflow: .github/workflows/promote-test.yml
 prod_workflow: .github/workflows/promote-prod.yml
 dev_reconciliation:
   evidence_required: true

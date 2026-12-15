@@ -7,5 +7,5 @@
 - Enable Dependabot, dependency review, CodeQL, and secret scanning where available.
 - Playwright checks must cover theme changes, auth boundaries, and critical purchase/consent flows as appropriate to each app.
 - Do not automatically approve destructive migrations, schema/data deletion, privileged IAM changes, or production deployment.
-- Record the exact deployed SHA and artifact digest for Dev, Test, and Prod; rollback to previously verified immutable artifacts.
+- Record the exact deployed SHA and artifact digest for Dev, Prod, and Test when declared; rollback to previously verified immutable artifacts.
 - Keep cloud costs unchanged unless the owner approves an estimate.
